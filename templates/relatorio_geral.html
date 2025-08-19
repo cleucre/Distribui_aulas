@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório Geral - Sistema de Alocação de Aulas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line me-2"></i>Relatório Geral do Sistema</h2>
+    <div>
+        <button onclick="window.print()" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-print me-1"></i>Imprimir
+        </button>
+        <a href="{{ url_for('relatorios') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Summary Statistics -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-tachometer-alt me-2"></i>Resumo Executivo
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 text-center">
+                        <h3 class="text-primary">{{ summary.total_turmas }}</h3>
+                        <small class="text-muted">Turmas Cadastradas</small>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <h3 class="text-success">{{ summary.total_professores }}</h3>
+                        <small class="text-muted">Professores Cadastrados</small>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <h3 class="text-warning">{{ summary.total_alocacoes }}</h3>
+                        <small class="text-muted">Alocações Realizadas</small>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <h3 class="text-info">{{ summary.total_aulas_alocadas }}</h3>
+                        <small class="text-muted">Aulas Alocadas</small>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <h3 class="text-secondary">{{ summary.total_aulas_semana }}</h3>
+                        <small class="text-muted">Total Aulas/Semana</small>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <h3 class="text-{{ 'success' if summary.percentual_aulas_alocadas >= 80 else 'warning' if summary.percentual_aulas_alocadas >= 50 else 'danger' }}">
+                            {{ summary.percentual_aulas_alocadas }}%
+                        </h3>
+                        <small class="text-muted">Aulas Preenchidas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Indicators -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-users me-2"></i>Ocupação de Turmas
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Turmas com Alocação</span>
+                    <span class="fw-bold">{{ summary.turmas_com_alocacao }}/{{ summary.total_turmas }}</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar bg-primary" role="progressbar" 
+                         style="width: {{ summary.percentual_turmas_alocadas }}%"
+                         aria-valuenow="{{ summary.percentual_turmas_alocadas }}" 
+                         aria-valuemin="0" aria-valuemax="100">
+                        {{ summary.percentual_turmas_alocadas }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-chalkboard-teacher me-2"></i>Ocupação de Professores
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Professores Alocados</span>
+                    <span class="fw-bold">{{ summary.professores_com_alocacao }}/{{ summary.total_professores }}</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: {{ summary.percentual_professores_alocados }}%"
+                         aria-valuenow="{{ summary.percentual_professores_alocados }}" 
+                         aria-valuemin="0" aria-valuemax="100">
+                        {{ summary.percentual_professores_alocados }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Distribution by Shifts -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Distribuição por Turnos
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% set turno_stats = {} %}
+                    {% for turma in dados_turmas %}
+                        {% set turno = turma.turma_turno %}
+                        {% if turno not in turno_stats %}
+                            {% set _ = turno_stats.__setitem__(turno, {'total': 0, 'com_alocacao': 0, 'aulas_total': 0, 'aulas_alocadas': 0}) %}
+                        {% endif %}
+                        {% set _ = turno_stats[turno].__setitem__('total', turno_stats[turno]['total'] + 1) %}
+                        {% set _ = turno_stats[turno].__setitem__('aulas_total', turno_stats[turno]['aulas_total'] + turma.aulas_por_semana) %}
+                        {% if turma.disciplinas|length > 0 %}
+                            {% set _ = turno_stats[turno].__setitem__('com_alocacao', turno_stats[turno]['com_alocacao'] + 1) %}
+                            {% for disc in turma.disciplinas %}
+                                {% set _ = turno_stats[turno].__setitem__('aulas_alocadas', turno_stats[turno]['aulas_alocadas'] + disc.quantidade_aulas) %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% set turno_display = {'manha': 'Manhã', 'tarde': 'Tarde', 'noite': 'Noite', 'integral': 'Integral'} %}
+                    {% for turno, stats in turno_stats.items() %}
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h5>{{ turno_display.get(turno, turno) }}</h5>
+                            <p class="mb-1">
+                                <strong>{{ stats.com_alocacao }}/{{ stats.total }}</strong> turmas alocadas
+                            </p>
+                            <p class="mb-1">
+                                <strong>{{ stats.aulas_alocadas }}/{{ stats.aulas_total }}</strong> aulas preenchidas
+                            </p>
+                            {% set percentual = (stats.aulas_alocadas / stats.aulas_total * 100)|round(1) if stats.aulas_total > 0 else 0 %}
+                            <div class="progress">
+                                <div class="progress-bar" style="width: {{ percentual }}%">{{ percentual }}%</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-download me-2"></i>Exportar Relatórios
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <h6>Relatório de Turmas</h6>
+                        <p class="text-muted small">Exporta todas as turmas com suas alocações</p>
+                        <a href="{{ url_for('export_turmas_csv') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-download me-1"></i>Baixar CSV
+                        </a>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <h6>Relatório de Professores</h6>
+                        <p class="text-muted small">Exporta todos os professores com suas alocações</p>
+                        <a href="{{ url_for('export_professores_csv') }}" class="btn btn-outline-success">
+                            <i class="fas fa-download me-1"></i>Baixar CSV
+                        </a>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <h6>Relatórios Individuais</h6>
+                        <p class="text-muted small">Acesse relatórios específicos por professor</p>
+                        <a href="{{ url_for('relatorio_professores') }}" class="btn btn-outline-info">
+                            <i class="fas fa-eye me-1"></i>Ver Opções
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendations -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Recomendações
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning">Atenção Necessária</h6>
+                        <ul class="list-unstyled">
+                            {% if summary.percentual_aulas_alocadas < 70 %}
+                            <li><i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                Menos de 70% das aulas estão alocadas
+                            </li>
+                            {% endif %}
+                            {% if summary.percentual_professores_alocados < 80 %}
+                            <li><i class="fas fa-user-times text-warning me-2"></i>
+                                {{ summary.total_professores - summary.professores_com_alocacao }} professores sem alocação
+                            </li>
+                            {% endif %}
+                            {% if summary.percentual_turmas_alocadas < 90 %}
+                            <li><i class="fas fa-users text-warning me-2"></i>
+                                {{ summary.total_turmas - summary.turmas_com_alocacao }} turmas sem disciplinas alocadas
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Próximos Passos</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-calendar-plus text-success me-2"></i>
+                                <a href="{{ url_for('alocacao') }}">Revisar alocações pendentes</a>
+                            </li>
+                            <li><i class="fas fa-user-plus text-success me-2"></i>
+                                <a href="{{ url_for('professores') }}">Verificar professores disponíveis</a>
+                            </li>
+                            <li><i class="fas fa-graduation-cap text-success me-2"></i>
+                                <a href="{{ url_for('disciplinas') }}">Revisar disciplinas cadastradas</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('alocacao') }}" class="btn btn-primary me-2">
+            <i class="fas fa-calendar-alt me-1"></i>Gerenciar Alocações
+        </a>
+        <a href="{{ url_for('relatorio_turmas') }}" class="btn btn-outline-primary me-2">
+            <i class="fas fa-school me-1"></i>Relatório de Turmas
+        </a>
+        <a href="{{ url_for('relatorio_professores') }}" class="btn btn-outline-primary me-2">
+            <i class="fas fa-chalkboard-teacher me-1"></i>Relatório de Professores
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-home me-1"></i>Início
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+@media print {
+    .btn, .navbar, footer {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #dee2e6 !important;
+        page-break-inside: avoid;
+        margin-bottom: 1rem;
+    }
+}
+</style>
+{% endblock %}

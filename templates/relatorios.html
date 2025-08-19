@@ -10,11 +10,26 @@
 </div>
 
 <div class="row g-4">
-    <div class="col-md-6">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Relatório Geral</h5>
+                <p class="card-text">
+                    Visão executiva completa do sistema com estatísticas e indicadores de ocupação.
+                </p>
+                <a href="{{ url_for('relatorio_geral') }}" class="btn btn-warning">
+                    <i class="fas fa-tachometer-alt me-1"></i>Ver Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body text-center">
                 <i class="fas fa-school fa-3x text-primary mb-3"></i>
-                <h5 class="card-title">Aulas Alocadas por Turma</h5>
+                <h5 class="card-title">Aulas por Turma</h5>
                 <p class="card-text">
                     Visualize todas as disciplinas alocadas para cada turma, incluindo os professores responsáveis.
                 </p>
@@ -25,7 +40,7 @@
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body text-center">
                 <i class="fas fa-chalkboard-teacher fa-3x text-success mb-3"></i>
@@ -51,22 +66,31 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <h6>Relatório Geral</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Estatísticas do sistema</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Indicadores de ocupação</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Distribuição por turnos</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Exportação em CSV</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
                         <h6>Relatório de Turmas</h6>
                         <ul class="list-unstyled">
                             <li><i class="fas fa-check text-success me-2"></i>Lista todas as turmas cadastradas</li>
                             <li><i class="fas fa-check text-success me-2"></i>Mostra a carga horária semanal</li>
                             <li><i class="fas fa-check text-success me-2"></i>Exibe disciplinas alocadas</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Identifica professores por disciplina</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Exportação em CSV</li>
                         </ul>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <h6>Relatório de Professores</h6>
                         <ul class="list-unstyled">
                             <li><i class="fas fa-check text-success me-2"></i>Lista todos os professores</li>
                             <li><i class="fas fa-check text-success me-2"></i>Mostra disciplinas habilitadas</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Exibe alocações atuais</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Organiza por professor</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Relatórios individualizados</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Exportação em CSV</li>
                         </ul>
                     </div>
                 </div>

@@ -208,7 +208,7 @@ class DataManager:
         """Retorna lista de turmas"""
         return self.data['turmas']
     
-    def add_turma(self, nome: str, aulas_por_semana: int):
+    def add_turma(self, nome: str, aulas_por_semana: int, turno: str = 'manha'):
         """Adiciona uma nova turma"""
         # Verifica se já existe turma com esse nome
         for turma in self.data['turmas']:
@@ -218,13 +218,14 @@ class DataManager:
         turma = {
             'id': self._get_next_id('turma'),
             'nome': nome.strip(),
-            'aulas_por_semana': aulas_por_semana
+            'aulas_por_semana': aulas_por_semana,
+            'turno': turno
         }
         
         self.data['turmas'].append(turma)
         self._save_data()
     
-    def edit_turma(self, turma_id: int, nome: str, aulas_por_semana: int):
+    def edit_turma(self, turma_id: int, nome: str, aulas_por_semana: int, turno: str = 'manha'):
         """Edita uma turma existente"""
         turma = self.get_turma_by_id(turma_id)
         if not turma:
@@ -237,6 +238,7 @@ class DataManager:
         
         turma['nome'] = nome.strip()
         turma['aulas_por_semana'] = aulas_por_semana
+        turma['turno'] = turno
         self._save_data()
     
     def delete_turma(self, turma_id: int):
@@ -285,7 +287,7 @@ class DataManager:
         
         return alocacoes
     
-    def add_alocacao(self, turma_id: int, disciplina_id: int, professor_id: int):
+    def add_alocacao(self, turma_id: int, disciplina_id: int, professor_id: int, quantidade_aulas: int = 1):
         """Adiciona uma nova alocação"""
         # Verifica se as entidades existem
         if not self.get_turma_by_id(turma_id):
@@ -306,10 +308,15 @@ class DataManager:
             if aloc['turma_id'] == turma_id and aloc['disciplina_id'] == disciplina_id:
                 raise Exception("Já existe uma alocação para esta turma e disciplina")
         
+        # Validação da quantidade de aulas
+        if quantidade_aulas < 1 or quantidade_aulas > 20:
+            raise Exception("Quantidade de aulas deve ser entre 1 e 20")
+        
         alocacao = {
             'turma_id': turma_id,
             'disciplina_id': disciplina_id,
-            'professor_id': professor_id
+            'professor_id': professor_id,
+            'quantidade_aulas': quantidade_aulas
         }
         
         self.data['alocacoes'].append(alocacao)
@@ -351,6 +358,7 @@ class DataManager:
         for turma in self.data['turmas']:
             turma_data = {
                 'turma_nome': turma['nome'],
+                'turma_turno': turma.get('turno', 'manha'),
                 'aulas_por_semana': turma['aulas_por_semana'],
                 'disciplinas': []
             }
@@ -364,7 +372,8 @@ class DataManager:
                     if disciplina and professor:
                         turma_data['disciplinas'].append({
                             'disciplina_nome': disciplina['nome'],
-                            'professor_nome': professor['nome']
+                            'professor_nome': professor['nome'],
+                            'quantidade_aulas': aloc.get('quantidade_aulas', 1)
                         })
             
             relatorio.append(turma_data)
@@ -397,9 +406,51 @@ class DataManager:
                     if turma and disciplina:
                         professor_data['alocacoes'].append({
                             'turma_nome': turma['nome'],
-                            'disciplina_nome': disciplina['nome']
+                            'turma_turno': turma.get('turno', 'manha'),
+                            'disciplina_nome': disciplina['nome'],
+                            'quantidade_aulas': aloc.get('quantidade_aulas', 1)
                         })
             
             relatorio.append(professor_data)
         
         return relatorio
+    
+    def get_relatorio_professor_individual(self, professor_id: int) -> Dict[str, Any]:
+        """Gera relatório individual de um professor"""
+        professor = self.get_professor_by_id(professor_id)
+        if not professor:
+            raise Exception("Professor não encontrado")
+        
+        professor_data = {
+            'professor_nome': professor['nome'],
+            'disciplinas_habilitadas': [],
+            'alocacoes': []
+        }
+        
+        # Disciplinas habilitadas
+        for disc_id in professor['disciplinas']:
+            disciplina = self.get_disciplina_by_id(disc_id)
+            if disciplina:
+                professor_data['disciplinas_habilitadas'].append(disciplina['nome'])
+        
+        # Alocações do professor
+        total_aulas = 0
+        for aloc in self.data['alocacoes']:
+            if aloc['professor_id'] == professor['id']:
+                turma = self.get_turma_by_id(aloc['turma_id'])
+                disciplina = self.get_disciplina_by_id(aloc['disciplina_id'])
+                
+                if turma and disciplina:
+                    quantidade = aloc.get('quantidade_aulas', 1)
+                    total_aulas += quantidade
+                    professor_data['alocacoes'].append({
+                        'turma_nome': turma['nome'],
+                        'turma_turno': turma.get('turno', 'manha'),
+                        'disciplina_nome': disciplina['nome'],
+                        'quantidade_aulas': quantidade
+                    })
+        
+        professor_data['total_aulas'] = total_aulas
+        professor_data['total_turmas'] = len(professor_data['alocacoes'])
+        
+        return professor_data

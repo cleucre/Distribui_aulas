@@ -71,6 +71,8 @@
                                             <div class="allocated">
                                                 <small class="text-success fw-bold">{{ alocacao.professor_nome }}</small>
                                                 <br>
+                                                <span class="badge bg-primary">{{ alocacao.quantidade_aulas|default(1) }} aulas</span>
+                                                <br>
                                                 <button class="btn btn-sm btn-outline-danger mt-1" 
                                                         onclick="removeAllocation({{ turma.id }}, {{ disciplina.id }})"
                                                         title="Remover alocação">
@@ -116,6 +118,7 @@
                                 <th>Turma</th>
                                 <th>Disciplina</th>
                                 <th>Professor</th>
+                                <th>Aulas</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -124,6 +127,7 @@
                                 <td>{{ alocacao.turma_nome }}</td>
                                 <td>{{ alocacao.disciplina_nome }}</td>
                                 <td>{{ alocacao.professor_nome }}</td>
+                                <td><span class="badge bg-info">{{ alocacao.quantidade_aulas|default(1) }}</span></td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -166,6 +170,13 @@
                             <option value="">Carregando professores...</option>
                         </select>
                         <div class="form-text">Apenas professores habilitados para esta disciplina são exibidos</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="quantidade_aulas" class="form-label">Quantidade de Aulas *</label>
+                        <input type="number" class="form-control" id="quantidade_aulas" name="quantidade_aulas" 
+                               min="1" max="20" value="1" required>
+                        <div class="form-text">Número de aulas por semana desta disciplina para esta turma</div>
                     </div>
                 </div>
                 <div class="modal-footer">

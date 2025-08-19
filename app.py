@@ -1,7 +1,8 @@
 import os
 import logging
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, make_response
 from data_manager import DataManager
+from utils import ReportExporter, TurnoManager, ValidationUtils
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -127,12 +128,14 @@ def delete_disciplina(disciplina_id):
 @app.route('/turmas')
 def turmas():
     turmas = data_manager.get_turmas()
-    return render_template('turmas.html', turmas=turmas)
+    turnos = TurnoManager.get_turnos()
+    return render_template('turmas.html', turmas=turmas, turnos=turnos)
 
 @app.route('/turmas/add', methods=['POST'])
 def add_turma():
     nome = request.form.get('nome')
     aulas_por_semana = request.form.get('aulas_por_semana')
+    turno = request.form.get('turno', 'manha')
     
     if not nome:
         flash('Nome da turma é obrigatório', 'error')
@@ -142,8 +145,14 @@ def add_turma():
         flash('Quantidade de aulas por semana deve ser um número positivo', 'error')
         return redirect(url_for('turmas'))
     
+    # Validate turno
+    valid, error_msg = ValidationUtils.validate_turno(turno)
+    if not valid:
+        flash(error_msg, 'error')
+        return redirect(url_for('turmas'))
+    
     try:
-        data_manager.add_turma(nome, int(aulas_por_semana))
+        data_manager.add_turma(nome, int(aulas_por_semana), turno)
         flash('Turma adicionada com sucesso!', 'success')
     except Exception as e:
         flash(f'Erro ao adicionar turma: {str(e)}', 'error')
@@ -154,6 +163,7 @@ def add_turma():
 def edit_turma(turma_id):
     nome = request.form.get('nome')
     aulas_por_semana = request.form.get('aulas_por_semana')
+    turno = request.form.get('turno', 'manha')
     
     if not nome:
         flash('Nome da turma é obrigatório', 'error')
@@ -163,8 +173,14 @@ def edit_turma(turma_id):
         flash('Quantidade de aulas por semana deve ser um número positivo', 'error')
         return redirect(url_for('turmas'))
     
+    # Validate turno
+    valid, error_msg = ValidationUtils.validate_turno(turno)
+    if not valid:
+        flash(error_msg, 'error')
+        return redirect(url_for('turmas'))
+    
     try:
-        data_manager.edit_turma(turma_id, nome, int(aulas_por_semana))
+        data_manager.edit_turma(turma_id, nome, int(aulas_por_semana), turno)
         flash('Turma atualizada com sucesso!', 'success')
     except Exception as e:
         flash(f'Erro ao atualizar turma: {str(e)}', 'error')
@@ -199,13 +215,20 @@ def add_alocacao():
     turma_id = request.form.get('turma_id')
     disciplina_id = request.form.get('disciplina_id')
     professor_id = request.form.get('professor_id')
+    quantidade_aulas = request.form.get('quantidade_aulas', '1')
     
     if not all([turma_id, disciplina_id, professor_id]):
         flash('Todos os campos são obrigatórios', 'error')
         return redirect(url_for('alocacao'))
     
+    # Validate lesson quantity
+    valid, result = ValidationUtils.validate_quantidade_aulas(quantidade_aulas)
+    if not valid:
+        flash(result, 'error')
+        return redirect(url_for('alocacao'))
+    
     try:
-        data_manager.add_alocacao(int(turma_id), int(disciplina_id), int(professor_id))
+        data_manager.add_alocacao(int(turma_id), int(disciplina_id), int(professor_id), result)
         flash('Alocação realizada com sucesso!', 'success')
     except Exception as e:
         flash(f'Erro ao realizar alocação: {str(e)}', 'error')
@@ -243,3 +266,60 @@ def relatorio_turmas():
 def relatorio_professores():
     dados = data_manager.get_relatorio_professores()
     return render_template('relatorio_professores.html', dados=dados)
+
+@app.route('/relatorios/professor/<int:professor_id>')
+def relatorio_professor_individual(professor_id):
+    try:
+        dados = data_manager.get_relatorio_professor_individual(professor_id)
+        return render_template('relatorio_professor_individual.html', dados=dados)
+    except Exception as e:
+        flash(f'Erro ao gerar relatório: {str(e)}', 'error')
+        return redirect(url_for('relatorios'))
+
+# Export routes
+@app.route('/export/turmas/csv')
+def export_turmas_csv():
+    dados = data_manager.get_relatorio_turmas()
+    csv_content = ReportExporter.export_turmas_csv(dados)
+    
+    response = make_response(csv_content)
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = 'attachment; filename=relatorio_turmas.csv'
+    return response
+
+@app.route('/export/professores/csv')
+def export_professores_csv():
+    dados = data_manager.get_relatorio_professores()
+    csv_content = ReportExporter.export_professores_csv(dados)
+    
+    response = make_response(csv_content)
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = 'attachment; filename=relatorio_professores.csv'
+    return response
+
+@app.route('/export/professor/<int:professor_id>/csv')
+def export_professor_individual_csv(professor_id):
+    try:
+        dados = data_manager.get_relatorio_professor_individual(professor_id)
+        csv_content = ReportExporter.export_professor_individual_csv(dados)
+        
+        response = make_response(csv_content)
+        response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+        response.headers['Content-Disposition'] = f'attachment; filename=relatorio_{dados["professor_nome"].replace(" ", "_")}.csv'
+        return response
+    except Exception as e:
+        flash(f'Erro ao exportar relatório: {str(e)}', 'error')
+        return redirect(url_for('relatorios'))
+
+@app.route('/relatorios/geral')
+def relatorio_geral():
+    dados_turmas = data_manager.get_relatorio_turmas()
+    dados_professores = data_manager.get_relatorio_professores()
+    summary = ReportExporter.get_general_summary(dados_turmas, dados_professores)
+    
+    return render_template('relatorio_geral.html', 
+                         dados_turmas=dados_turmas, 
+                         dados_professores=dados_professores, 
+                         summary=summary)
+
+

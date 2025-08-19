@@ -21,6 +21,7 @@
         <thead>
             <tr>
                 <th>Nome da Turma</th>
+                <th>Turno</th>
                 <th>Aulas por Semana</th>
                 <th width="200">Ações</th>
             </tr>
@@ -30,11 +31,15 @@
             <tr>
                 <td>{{ turma.nome }}</td>
                 <td>
+                    {% set turno_display = {'manha': 'Manhã', 'tarde': 'Tarde', 'noite': 'Noite', 'integral': 'Integral'} %}
+                    <span class="badge bg-secondary">{{ turno_display.get(turma.turno, turma.turno|default('Manhã')) }}</span>
+                </td>
+                <td>
                     <span class="badge bg-info">{{ turma.aulas_por_semana }} aulas</span>
                 </td>
                 <td>
                     <button class="btn btn-sm btn-outline-warning me-1" 
-                            onclick="editTurma({{ turma.id }}, '{{ turma.nome }}', {{ turma.aulas_por_semana }})"
+                            onclick="editTurma({{ turma.id }}, '{{ turma.nome }}', {{ turma.aulas_por_semana }}, '{{ turma.turno|default('manha') }}')"
                             data-bs-toggle="modal" data-bs-target="#editTurmaModal">
                         <i class="fas fa-edit"></i>
                     </button>
@@ -69,6 +74,14 @@
                                placeholder="Ex: 1º Ano A, 2º Ano B, 3º Ano..." required>
                     </div>
                     <div class="mb-3">
+                        <label for="turno" class="form-label">Turno *</label>
+                        <select class="form-select" id="turno" name="turno" required>
+                            {% for key, display in turnos %}
+                            <option value="{{ key }}" {% if key == 'manha' %}selected{% endif %}>{{ display }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
                         <label for="aulas_por_semana" class="form-label">Aulas por Semana *</label>
                         <input type="number" class="form-control" id="aulas_por_semana" name="aulas_por_semana" 
                                min="1" max="50" placeholder="Ex: 25" required>
@@ -101,6 +114,14 @@
                         <input type="text" class="form-control" id="edit_nome" name="nome" required>
                     </div>
                     <div class="mb-3">
+                        <label for="edit_turno" class="form-label">Turno *</label>
+                        <select class="form-select" id="edit_turno" name="turno" required>
+                            {% for key, display in turnos %}
+                            <option value="{{ key }}">{{ display }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
                         <label for="edit_aulas_por_semana" class="form-label">Aulas por Semana *</label>
                         <input type="number" class="form-control" id="edit_aulas_por_semana" name="aulas_por_semana" 
                                min="1" max="50" required>
@@ -121,13 +142,14 @@
 
 {% block scripts %}
 <script>
-function editTurma(id, nome, aulasPorSemana) {
+function editTurma(id, nome, aulasPorSemana, turno) {
     // Set form action
     document.getElementById('editTurmaForm').action = '/turmas/edit/' + id;
     
     // Set turma data
     document.getElementById('edit_nome').value = nome;
     document.getElementById('edit_aulas_por_semana').value = aulasPorSemana;
+    document.getElementById('edit_turno').value = turno;
 }
 </script>
 {% endblock %}

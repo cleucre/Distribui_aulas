@@ -1,0 +1,94 @@
+{
+  "professores": [
+    {
+      "id": 1,
+      "nome": "CLEUDER RODRIGO STREIT",
+      "disciplinas": [
+        4
+      ]
+    },
+    {
+      "id": 2,
+      "nome": "IVETE PASQUALI",
+      "disciplinas": [
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "nome": "ANDRE ALVES",
+      "disciplinas": [
+        2
+      ]
+    },
+    {
+      "id": 4,
+      "nome": "DOUGLAS FERRARI",
+      "disciplinas": [
+        1
+      ]
+    }
+  ],
+  "disciplinas": [
+    {
+      "id": 1,
+      "nome": "SOCILOGIA"
+    },
+    {
+      "id": 2,
+      "nome": "MATEMÁTICA"
+    },
+    {
+      "id": 3,
+      "nome": "GEOGRAFIA"
+    },
+    {
+      "id": 4,
+      "nome": "FILOSOFIA"
+    }
+  ],
+  "turmas": [
+    {
+      "id": 1,
+      "nome": "101",
+      "aulas_por_semana": 25
+    },
+    {
+      "id": 2,
+      "nome": "102",
+      "aulas_por_semana": 25
+    },
+    {
+      "id": 3,
+      "nome": "201",
+      "aulas_por_semana": 25
+    },
+    {
+      "id": 4,
+      "nome": "301",
+      "aulas_por_semana": 25
+    }
+  ],
+  "alocacoes": [
+    {
+      "turma_id": 1,
+      "disciplina_id": 1,
+      "professor_id": 4
+    },
+    {
+      "turma_id": 1,
+      "disciplina_id": 2,
+      "professor_id": 3
+    },
+    {
+      "turma_id": 2,
+      "disciplina_id": 2,
+      "professor_id": 3
+    }
+  ],
+  "next_ids": {
+    "professor": 5,
+    "disciplina": 5,
+    "turma": 5
+  }
+}
