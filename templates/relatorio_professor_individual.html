@@ -6,10 +6,22 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2><i class="fas fa-user me-2"></i>Relatório de {{ dados.professor_nome }}</h2>
     <div>
-        <a href="{{ url_for('export_professor_individual_csv', professor_id=dados.professor_id if dados.professor_id else 0) }}" 
-           class="btn btn-success me-2">
-            <i class="fas fa-download me-1"></i>Exportar CSV
-        </a>
+        <div class="btn-group me-2" role="group">
+            <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="fas fa-download me-1"></i>Exportar
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('export_professor_individual_csv', professor_id=dados.professor_id if dados.professor_id else 0) }}">
+                    <i class="fas fa-file-csv me-2"></i>CSV
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('export_professor_pdf', professor_id=dados.professor_id if dados.professor_id else 0) }}">
+                    <i class="fas fa-file-pdf me-2"></i>PDF
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('export_professor_docx', professor_id=dados.professor_id if dados.professor_id else 0) }}">
+                    <i class="fas fa-file-word me-2"></i>Word (DOCX)
+                </a></li>
+            </ul>
+        </div>
         <button onclick="window.print()" class="btn btn-outline-secondary me-2">
             <i class="fas fa-print me-1"></i>Imprimir
         </button>

@@ -2,7 +2,8 @@ import os
 import logging
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, make_response
 from data_manager import DataManager
-from utils import ReportExporter, TurnoManager, ValidationUtils
+from utils import ReportExporter
+from document_exporter import DocumentExporter
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -275,6 +276,49 @@ def relatorio_professor_individual(professor_id):
     except Exception as e:
         flash(f'Erro ao gerar relatório: {str(e)}', 'error')
         return redirect(url_for('relatorios'))
+
+# PDF/DOC Export routes
+@app.route('/export/professor/<int:professor_id>/pdf')
+def export_professor_pdf(professor_id):
+    try:
+        dados = data_manager.get_relatorio_professor_individual(professor_id)
+        pdf_content = DocumentExporter.export_professor_pdf(dados)
+        
+        response = make_response(pdf_content)
+        response.headers['Content-Type'] = 'application/pdf'
+        response.headers['Content-Disposition'] = f'attachment; filename=relatorio_{dados["professor_nome"].replace(" ", "_")}.pdf'
+        return response
+    except Exception as e:
+        flash(f'Erro ao exportar PDF: {str(e)}', 'error')
+        return redirect(url_for('relatorio_professores'))
+
+@app.route('/export/professor/<int:professor_id>/docx')
+def export_professor_docx(professor_id):
+    try:
+        dados = data_manager.get_relatorio_professor_individual(professor_id)
+        docx_content = DocumentExporter.export_professor_docx(dados)
+        
+        response = make_response(docx_content)
+        response.headers['Content-Type'] = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        response.headers['Content-Disposition'] = f'attachment; filename=relatorio_{dados["professor_nome"].replace(" ", "_")}.docx'
+        return response
+    except Exception as e:
+        flash(f'Erro ao exportar DOCX: {str(e)}', 'error')
+        return redirect(url_for('relatorio_professores'))
+
+@app.route('/export/professores/pdf')
+def export_all_professors_pdf():
+    try:
+        dados = data_manager.get_relatorio_professores()
+        pdf_content = DocumentExporter.export_all_professors_pdf(dados)
+        
+        response = make_response(pdf_content)
+        response.headers['Content-Type'] = 'application/pdf'
+        response.headers['Content-Disposition'] = 'attachment; filename=relatorio_geral_professores.pdf'
+        return response
+    except Exception as e:
+        flash(f'Erro ao exportar PDF: {str(e)}', 'error')
+        return redirect(url_for('relatorio_professores'))
 
 # Export routes
 @app.route('/export/turmas/csv')

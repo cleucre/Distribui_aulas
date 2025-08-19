@@ -386,6 +386,7 @@ class DataManager:
         
         for professor in self.data['professores']:
             professor_data = {
+                'professor_id': professor['id'],
                 'professor_nome': professor['nome'],
                 'disciplinas_habilitadas': [],
                 'alocacoes': []
@@ -422,9 +423,12 @@ class DataManager:
             raise Exception("Professor não encontrado")
         
         professor_data = {
+            'professor_id': professor['id'],
             'professor_nome': professor['nome'],
             'disciplinas_habilitadas': [],
-            'alocacoes': []
+            'alocacoes': [],
+            'total_aulas': 0,
+            'total_turmas': 0
         }
         
         # Disciplinas habilitadas
