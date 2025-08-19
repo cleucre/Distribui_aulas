@@ -1,0 +1,57 @@
+Objetivo:
+Desenvolver um aplicativo em Python que funcione localmente via navegador e possa ser empacotado para distribuição. O aplicativo deve gerenciar a distribuição de aulas de professores para turmas em uma escola, permitindo o cadastro de professores, disciplinas, turmas e a criação de uma tabela visual para alocação de aulas.
+Funcionalidades Principais:
+1.	Cadastro de Professores e Disciplinas:
+o	Permitir o cadastro de professores, incluindo suas respectivas disciplinas.
+o	Interface para adicionar, editar e remover professores e disciplinas.
+1.	Cadastro de Turmas:
+o	Permitir o cadastro de turmas, incluindo a quantidade total de aulas por semana.
+o	Interface para adicionar, editar e remover turmas.
+1.	Tabela de Alocação de Aulas:
+o	Criar uma tabela visual com: 
+§	Coluna 1: Lista de turmas.
+§	Colunas 2 e seguintes: Lista de disciplinas.
+o	Ao clicar em uma célula da tabela (turma x disciplina), o sistema deve sugerir os professores cadastrados habilitados para a disciplina.
+1.	Relatórios:
+o	Aulas Alocadas por Turma: Relatório que lista todas as turmas e as disciplinas alocadas para cada uma.
+o	Ata por Professor: Relatório que lista todos os professores e suas respectivas turmas e disciplinas alocadas.
+Tecnologias Sugeridas:
+·	Backend: Flask (ou Django, se preferir)
+·	Frontend: HTML, CSS, JavaScript (com frameworks como Bootstrap ou React, se necessário)
+·	Banco de Dados: SQLite (para simplicidade, mas pode ser substituído por outro se necessário)
+·	Empacotamento: PyInstaller ou cx_Freeze para empacotar a aplicação
+Estrutura do Projeto:
+1.	Backend:
+o	Definição de rotas para cadastro de professores, disciplinas e turmas.
+o	Lógica para alocação de aulas e geração de relatórios.
+1.	Frontend:
+o	Páginas HTML para cada funcionalidade (cadastro, tabela de alocação, relatórios).
+o	Estilos CSS para melhorar a aparência da interface.
+o	Scripts JavaScript para interatividade (sugestões de professores, etc.).
+1.	Banco de Dados:
+o	Modelos para professores, disciplinas e turmas.
+o	Relacionamentos entre modelos (por exemplo, um professor pode ter várias disciplinas).
+1.	Empacotamento:
+o	Scripts para empacotar a aplicação em um executável que pode ser distribuído.
+Exemplo de Fluxo de Trabalho:
+1.	Cadastro de Professores:
+o	Acessar a página de cadastro de professores.
+o	Inserir nome do professor e selecionar as disciplinas que ele pode lecionar.
+o	Salvar o cadastro.
+1.	Cadastro de Turmas:
+o	Acessar a página de cadastro de turmas.
+o	Inserir nome da turma e a quantidade total de aulas por semana.
+o	Salvar o cadastro.
+1.	Alocação de Aulas:
+o	Acessar a tabela de alocação de aulas.
+o	Clicar em uma célula (turma x disciplina).
+o	Selecionar um professor da lista sugerida.
+o	Salvar a alocação.
+1.	Geração de Relatórios:
+o	Acessar a seção de relatórios.
+o	Gerar e visualizar o relatório de aulas alocadas por turma.
+o	Gerar e visualizar a ata por professor.
+Considerações Finais:
+·	Usabilidade: A interface deve ser intuitiva e fácil de usar.
+·	Performance: O aplicativo deve ser eficiente, mesmo com um grande número de registros.
+·	Segurança: Implementar medidas básicas de segurança para proteger os dados.
