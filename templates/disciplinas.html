@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Disciplinas - Sistema de Alocação de Aulas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-book me-2"></i>Gestão de Disciplinas</h2>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addDisciplinaModal">
+        <i class="fas fa-plus me-1"></i>Adicionar Disciplina
+    </button>
+</div>
+
+{% if not disciplinas %}
+<div class="alert alert-info text-center">
+    <i class="fas fa-info-circle me-2"></i>
+    Nenhuma disciplina cadastrada. Clique em "Adicionar Disciplina" para começar.
+</div>
+{% else %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nome da Disciplina</th>
+                <th width="200">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for disciplina in disciplinas %}
+            <tr>
+                <td>{{ disciplina.nome }}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-warning me-1" 
+                            onclick="editDisciplina({{ disciplina.id }}, '{{ disciplina.nome }}')"
+                            data-bs-toggle="modal" data-bs-target="#editDisciplinaModal">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('delete_disciplina', disciplina_id=disciplina.id) }}" 
+                          style="display: inline;" 
+                          onsubmit="return confirm('Tem certeza que deseja excluir esta disciplina? Ela será removida de todos os professores e alocações.')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Add Disciplina Modal -->
+<div class="modal fade" id="addDisciplinaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('add_disciplina') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Disciplina</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome da Disciplina *</label>
+                        <input type="text" class="form-control" id="nome" name="nome" 
+                               placeholder="Ex: Matemática, Português, História..." required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Disciplina Modal -->
+<div class="modal fade" id="editDisciplinaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editDisciplinaForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Disciplina</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="edit_nome" class="form-label">Nome da Disciplina *</label>
+                        <input type="text" class="form-control" id="edit_nome" name="nome" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-1"></i>Atualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editDisciplina(id, nome) {
+    // Set form action
+    document.getElementById('editDisciplinaForm').action = '/disciplinas/edit/' + id;
+    
+    // Set disciplina name
+    document.getElementById('edit_nome').value = nome;
+}
+</script>
+{% endblock %}

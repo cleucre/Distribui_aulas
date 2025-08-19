@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Professores - Sistema de Alocação de Aulas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chalkboard-teacher me-2"></i>Gestão de Professores</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProfessorModal">
+        <i class="fas fa-plus me-1"></i>Adicionar Professor
+    </button>
+</div>
+
+{% if not professores %}
+<div class="alert alert-info text-center">
+    <i class="fas fa-info-circle me-2"></i>
+    Nenhum professor cadastrado. Clique em "Adicionar Professor" para começar.
+</div>
+{% else %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Disciplinas</th>
+                <th width="200">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for professor in professores %}
+            <tr>
+                <td>{{ professor.nome }}</td>
+                <td>
+                    {% for disciplina in professor.disciplinas_nomes %}
+                        <span class="badge bg-secondary me-1">{{ disciplina }}</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-warning me-1" 
+                            onclick="editProfessor({{ professor.id }}, '{{ professor.nome }}', {{ professor.disciplinas|tojson }})"
+                            data-bs-toggle="modal" data-bs-target="#editProfessorModal">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('delete_professor', professor_id=professor.id) }}" 
+                          style="display: inline;" 
+                          onsubmit="return confirm('Tem certeza que deseja excluir este professor? Todas as alocações serão removidas.')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Add Professor Modal -->
+<div class="modal fade" id="addProfessorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('add_professor') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Professor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome do Professor *</label>
+                        <input type="text" class="form-control" id="nome" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Disciplinas que pode lecionar *</label>
+                        {% if not disciplinas %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Nenhuma disciplina cadastrada. <a href="{{ url_for('disciplinas') }}">Cadastre disciplinas primeiro</a>.
+                            </div>
+                        {% else %}
+                            {% for disciplina in disciplinas %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="disciplinas" 
+                                       value="{{ disciplina.id }}" id="disc_{{ disciplina.id }}">
+                                <label class="form-check-label" for="disc_{{ disciplina.id }}">
+                                    {{ disciplina.nome }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" {% if not disciplinas %}disabled{% endif %}>
+                        <i class="fas fa-save me-1"></i>Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Professor Modal -->
+<div class="modal fade" id="editProfessorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editProfessorForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Professor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="edit_nome" class="form-label">Nome do Professor *</label>
+                        <input type="text" class="form-control" id="edit_nome" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Disciplinas que pode lecionar *</label>
+                        {% for disciplina in disciplinas %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="disciplinas" 
+                                   value="{{ disciplina.id }}" id="edit_disc_{{ disciplina.id }}">
+                            <label class="form-check-label" for="edit_disc_{{ disciplina.id }}">
+                                {{ disciplina.nome }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-1"></i>Atualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editProfessor(id, nome, disciplinas) {
+    // Set form action
+    document.getElementById('editProfessorForm').action = '/professores/edit/' + id;
+    
+    // Set professor name
+    document.getElementById('edit_nome').value = nome;
+    
+    // Clear all checkboxes
+    const checkboxes = document.querySelectorAll('#editProfessorModal input[type="checkbox"]');
+    checkboxes.forEach(cb => cb.checked = false);
+    
+    // Check the professor's disciplines
+    disciplinas.forEach(discId => {
+        const checkbox = document.getElementById('edit_disc_' + discId);
+        if (checkbox) {
+            checkbox.checked = true;
+        }
+    });
+}
+</script>
+{% endblock %}

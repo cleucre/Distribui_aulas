@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório por Turmas - Sistema de Alocação de Aulas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-school me-2"></i>Aulas Alocadas por Turma</h2>
+    <div>
+        <button onclick="window.print()" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-print me-1"></i>Imprimir
+        </button>
+        <a href="{{ url_for('relatorios') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+</div>
+
+{% if not dados %}
+<div class="alert alert-info text-center">
+    <i class="fas fa-info-circle me-2"></i>
+    Nenhuma turma cadastrada ou nenhuma alocação realizada.
+    <br>
+    <a href="{{ url_for('turmas') }}" class="btn btn-primary mt-2">
+        <i class="fas fa-plus me-1"></i>Cadastrar Turmas
+    </a>
+</div>
+{% else %}
+
+<div class="row">
+    {% for turma_data in dados %}
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>{{ turma_data.turma_nome }}
+                    <small class="text-muted ms-2">
+                        ({{ turma_data.aulas_por_semana }} aulas/semana)
+                    </small>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if not turma_data.disciplinas %}
+                <div class="text-muted text-center py-3">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Nenhuma disciplina alocada para esta turma
+                </div>
+                {% else %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Disciplina</th>
+                                <th>Professor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for disciplina in turma_data.disciplinas %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-book me-2 text-success"></i>
+                                    {{ disciplina.disciplina_nome }}
+                                </td>
+                                <td>
+                                    <i class="fas fa-chalkboard-teacher me-2 text-primary"></i>
+                                    {{ disciplina.professor_nome }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <strong>Total de disciplinas alocadas:</strong> {{ turma_data.disciplinas|length }}
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Summary Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Resumo Geral
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-primary">{{ dados|length }}</h3>
+                        <small class="text-muted">Turmas Cadastradas</small>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        {% set total_alocacoes = 0 %}
+                        {% for turma in dados %}
+                            {% set total_alocacoes = total_alocacoes + turma.disciplinas|length %}
+                        {% endfor %}
+                        <h3 class="text-success">{{ total_alocacoes }}</h3>
+                        <small class="text-muted">Alocações Realizadas</small>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        {% set total_aulas = 0 %}
+                        {% for turma in dados %}
+                            {% set total_aulas = total_aulas + turma.aulas_por_semana %}
+                        {% endfor %}
+                        <h3 class="text-warning">{{ total_aulas }}</h3>
+                        <small class="text-muted">Total Aulas/Semana</small>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        {% set turmas_com_alocacao = 0 %}
+                        {% for turma in dados %}
+                            {% if turma.disciplinas|length > 0 %}
+                                {% set turmas_com_alocacao = turmas_com_alocacao + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        <h3 class="text-info">{{ turmas_com_alocacao }}</h3>
+                        <small class="text-muted">Turmas com Alocações</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+<!-- Action Buttons -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('alocacao') }}" class="btn btn-primary me-2">
+            <i class="fas fa-calendar-alt me-1"></i>Gerenciar Alocações
+        </a>
+        <a href="{{ url_for('relatorio_professores') }}" class="btn btn-outline-primary me-2">
+            <i class="fas fa-chalkboard-teacher me-1"></i>Relatório de Professores
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-home me-1"></i>Início
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+@media print {
+    .btn, .navbar, footer {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #dee2e6 !important;
+        page-break-inside: avoid;
+    }
+    
+    .col-lg-6 {
+        width: 50% !important;
+        float: left;
+    }
+}
+</style>
+{% endblock %}

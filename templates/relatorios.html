@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios - Sistema de Alocação de Aulas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-chart-bar me-2"></i>Relatórios</h2>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-school fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Aulas Alocadas por Turma</h5>
+                <p class="card-text">
+                    Visualize todas as disciplinas alocadas para cada turma, incluindo os professores responsáveis.
+                </p>
+                <a href="{{ url_for('relatorio_turmas') }}" class="btn btn-primary">
+                    <i class="fas fa-file-alt me-1"></i>Ver Relatório
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chalkboard-teacher fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Ata por Professor</h5>
+                <p class="card-text">
+                    Consulte as alocações de cada professor, listando todas as turmas e disciplinas que leciona.
+                </p>
+                <a href="{{ url_for('relatorio_professores') }}" class="btn btn-success">
+                    <i class="fas fa-file-alt me-1"></i>Ver Relatório
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Sobre os Relatórios
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Relatório de Turmas</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Lista todas as turmas cadastradas</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Mostra a carga horária semanal</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Exibe disciplinas alocadas</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Identifica professores por disciplina</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Relatório de Professores</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Lista todos os professores</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Mostra disciplinas habilitadas</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Exibe alocações atuais</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Organiza por professor</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('alocacao') }}" class="btn btn-outline-primary me-2">
+            <i class="fas fa-calendar-alt me-1"></i>Ir para Alocação
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-home me-1"></i>Voltar ao Início
+        </a>
+    </div>
+</div>
+{% endblock %}

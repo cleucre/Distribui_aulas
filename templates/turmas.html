@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Turmas - Sistema de Alocação de Aulas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users me-2"></i>Gestão de Turmas</h2>
+    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#addTurmaModal">
+        <i class="fas fa-plus me-1"></i>Adicionar Turma
+    </button>
+</div>
+
+{% if not turmas %}
+<div class="alert alert-info text-center">
+    <i class="fas fa-info-circle me-2"></i>
+    Nenhuma turma cadastrada. Clique em "Adicionar Turma" para começar.
+</div>
+{% else %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nome da Turma</th>
+                <th>Aulas por Semana</th>
+                <th width="200">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for turma in turmas %}
+            <tr>
+                <td>{{ turma.nome }}</td>
+                <td>
+                    <span class="badge bg-info">{{ turma.aulas_por_semana }} aulas</span>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-warning me-1" 
+                            onclick="editTurma({{ turma.id }}, '{{ turma.nome }}', {{ turma.aulas_por_semana }})"
+                            data-bs-toggle="modal" data-bs-target="#editTurmaModal">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('delete_turma', turma_id=turma.id) }}" 
+                          style="display: inline;" 
+                          onsubmit="return confirm('Tem certeza que deseja excluir esta turma? Todas as alocações serão removidas.')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Add Turma Modal -->
+<div class="modal fade" id="addTurmaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('add_turma') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Turma</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome da Turma *</label>
+                        <input type="text" class="form-control" id="nome" name="nome" 
+                               placeholder="Ex: 1º Ano A, 2º Ano B, 3º Ano..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="aulas_por_semana" class="form-label">Aulas por Semana *</label>
+                        <input type="number" class="form-control" id="aulas_por_semana" name="aulas_por_semana" 
+                               min="1" max="50" placeholder="Ex: 25" required>
+                        <div class="form-text">Número total de aulas que esta turma terá por semana</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-1"></i>Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Turma Modal -->
+<div class="modal fade" id="editTurmaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editTurmaForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Turma</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="edit_nome" class="form-label">Nome da Turma *</label>
+                        <input type="text" class="form-control" id="edit_nome" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_aulas_por_semana" class="form-label">Aulas por Semana *</label>
+                        <input type="number" class="form-control" id="edit_aulas_por_semana" name="aulas_por_semana" 
+                               min="1" max="50" required>
+                        <div class="form-text">Número total de aulas que esta turma terá por semana</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-1"></i>Atualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editTurma(id, nome, aulasPorSemana) {
+    // Set form action
+    document.getElementById('editTurmaForm').action = '/turmas/edit/' + id;
+    
+    // Set turma data
+    document.getElementById('edit_nome').value = nome;
+    document.getElementById('edit_aulas_por_semana').value = aulasPorSemana;
+}
+</script>
+{% endblock %}
