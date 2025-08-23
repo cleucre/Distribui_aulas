@@ -4,7 +4,7 @@
 
 Certifique-se de que os seguintes arquivos estão presentes no seu repositório GitHub:
 
-1. `requirements.txt` - Lista todas as dependências do projeto
+1. `setup.py` - Configuração do pacote Python com todas as dependências
 2. `Procfile` - Contém o comando para iniciar a aplicação (`web: gunicorn wsgi:app`)
 3. `wsgi.py` - Arquivo de configuração WSGI que importa a aplicação Flask
 4. `app_mongo.py` - Arquivo principal da aplicação Flask
@@ -14,9 +14,10 @@ Certifique-se de que os seguintes arquivos estão presentes no seu repositório 
 8. `auth_manager_mongo.py` - Gerenciador de autenticação
 9. `utils.py` - Utilitários da aplicação
 10. `document_exporter.py` - Exportador de documentos
-11. `setup.py` - Configuração do pacote Python para instalação
-12. `MANIFEST.in` - Lista de arquivos a serem incluídos no pacote
-13. `__main__.py` - Permite que o pacote seja executado como um módulo
+11. `MANIFEST.in` - Lista de arquivos a serem incluídos no pacote
+12. `__main__.py` - Permite que o pacote seja executado como um módulo
+
+**Nota**: O arquivo `requirements.txt` não é obrigatório se você estiver usando o `setup.py` para gerenciar as dependências.
 
 ## Configuração no Render
 
@@ -26,7 +27,7 @@ Certifique-se de que os seguintes arquivos estão presentes no seu repositório 
 4. Configure o serviço:
    - **Nome**: Escolha um nome para seu serviço
    - **Runtime**: Python 3
-   - **Build Command**: `pip install -r requirements.txt && pip install -e .`
+   - **Build Command**: `python pre_install.py && pip install -e .`
    - **Start Command**: `gunicorn wsgi:app`
    - **Plano**: Free (ou outro de sua escolha)
 
@@ -174,13 +175,118 @@ recursive-include static *
 recursive-include instance *
 ```
 
-Certifique-se de que o comando de build no Render inclua a instalação do pacote:
+Certifique-se de que o comando de build no Render use apenas a instalação do pacote via setup.py:
 
 ```
-pip install -r requirements.txt && pip install -e .
+pip install -e .
 ```
+
+Esta abordagem é mais confiável, pois não depende do arquivo `requirements.txt` e instala todas as dependências listadas no `setup.py`.
 
 ### Outros Problemas Comuns
+
+#### Erro: ImportError: cannot import name '_get_object_size' from 'bson'
+
+Este erro ocorre quando há um conflito entre o pacote `bson` instalado separadamente e o módulo `bson` que vem com o pacote `pymongo`. De acordo com a documentação oficial do PyMongo, nunca se deve instalar o pacote `bson` do PyPI, pois o PyMongo já vem com seu próprio pacote `bson` interno.
+
+**Nota importante para Python 3.13**: Este erro é particularmente comum no Python 3.13, onde pode haver incompatibilidades entre o pacote `bson` e o módulo interno do `pymongo`. O problema pode persistir mesmo após a desinstalação do pacote via pip, devido a arquivos residuais.
+
+Para resolver:
+
+1. Remova a dependência separada do `bson` do seu `setup.py` e `requirements.txt`
+2. Certifique-se de usar apenas o `pymongo[srv]` com uma versão específica (recomendamos 4.6.1 ou superior)
+3. Nunca instale o pacote `bson` separadamente, pois ele já está incluído no `pymongo`
+4. Use o script de pré-instalação aprimorado para remover completamente o pacote `bson` antes de instalar o `pymongo`
+5. Se estiver usando Python 3.9 ou superior, certifique-se de usar uma versão compatível do PyMongo (4.0 ou superior)
+6. Para Python 3.13 especificamente, pode ser necessário remover manualmente os diretórios residuais do pacote `bson`
+
+Exemplo de configuração correta no `setup.py`:
+```python
+install_requires=[
+    # outras dependências...
+    "pymongo[srv]==4.6.1",
+```
+
+#### Script de Pré-instalação Aprimorado para Python 3.13
+
+Para garantir que não haja conflitos entre o pacote `bson` e o `pymongo`, especialmente no Python 3.13, criamos um script de pré-instalação aprimorado que remove completamente o pacote `bson` antes de instalar as dependências. Este script remove não apenas o pacote via pip, mas também quaisquer diretórios residuais que possam estar causando conflitos. O script deve ser incluído na raiz do seu repositório.
+
+Crie um arquivo `pre_install.py` com o seguinte conteúdo:
+
+```python
+#!/usr/bin/env python
+
+"""
+Script de pré-instalação para remover completamente o pacote bson antes de instalar o pymongo.
+Este script deve ser executado antes da instalação das dependências no Render.
+Especialmente importante para Python 3.13 onde há conflitos conhecidos.
+"""
+
+import subprocess
+import sys
+import os
+import shutil
+import site
+
+def main():
+    print("Iniciando script de pré-instalação...")
+    print(f"Versão do Python: {sys.version}")
+    
+    # Tenta desinstalar o pacote bson se estiver instalado
+    try:
+        print("Tentando remover o pacote bson via pip...")
+        subprocess.check_call([sys.executable, "-m", "pip", "uninstall", "-y", "bson"])
+        print("Pacote bson removido com sucesso via pip!")
+    except subprocess.CalledProcessError:
+        print("O pacote bson não estava instalado ou não pôde ser removido via pip.")
+    
+    # Tenta remover manualmente quaisquer diretórios bson residuais
+    site_packages = site.getsitepackages()
+    for site_pkg in site_packages:
+        bson_path = os.path.join(site_pkg, 'bson')
+        if os.path.exists(bson_path) and os.path.isdir(bson_path):
+            print(f"Removendo diretório bson residual em: {bson_path}")
+            try:
+                shutil.rmtree(bson_path)
+                print(f"Diretório {bson_path} removido com sucesso!")
+            except Exception as e:
+                print(f"Erro ao remover diretório {bson_path}: {e}")
+    
+    # Verifica se o pymongo está instalado e sua versão
+    try:
+        import pkg_resources
+        pymongo_version = pkg_resources.get_distribution("pymongo").version
+        print(f"Versão atual do pymongo: {pymongo_version}")
+    except (pkg_resources.DistributionNotFound, ImportError):
+        print("O pymongo não está instalado.")
+    
+    # Tenta instalar a versão específica do pymongo compatível com Python 3.13
+    try:
+        print("Instalando pymongo[srv]==4.6.1...")
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "--upgrade", "pymongo[srv]==4.6.1"])
+        print("pymongo[srv]==4.6.1 instalado com sucesso!")
+    except subprocess.CalledProcessError as e:
+        print(f"Erro ao instalar pymongo[srv]==4.6.1: {e}")
+    
+    print("Script de pré-instalação concluído.")
+
+if __name__ == "__main__":
+    main()
+```
+
+Este script aprimorado:
+
+1. Exibe a versão do Python em uso para diagnóstico
+2. Remove o pacote `bson` via pip
+3. Remove manualmente quaisquer diretórios residuais do `bson` nos site-packages
+4. Verifica a versão atual do pymongo (se instalado)
+5. Instala explicitamente a versão 4.6.1 do pymongo[srv], que é compatível com Python 3.13
+
+Certifique-se de atualizar o comando de build no Render para executar este script antes de instalar as dependências:
+
+```
+python pre_install.py && pip install -e .
+```
 
 #### Erro: ModuleNotFoundError para outros módulos
 
@@ -200,13 +306,26 @@ Se a aplicação estiver tendo problemas para se conectar ao MongoDB, verifique:
 2. Se o endereço IP do Render está na lista de IPs permitidos no MongoDB Atlas
 3. Se as credenciais do MongoDB estão corretas
 
+#### Erro: Could not open requirements file: No such file or directory: 'requirements.txt'
+
+Se você encontrar este erro no Render, significa que o arquivo `requirements.txt` não está sendo encontrado no repositório. Existem duas soluções:
+
+1. **Solução recomendada**: Modificar o comando de build para usar apenas o `setup.py`:
+   - Vá para as configurações do seu serviço no Render
+   - Altere o Build Command para: `pip install -e .`
+   - Esta abordagem usa apenas o `setup.py` para instalar todas as dependências
+
+2. **Solução alternativa**: Garantir que o arquivo `requirements.txt` esteja presente no repositório:
+   - Verifique se o arquivo foi adicionado ao repositório com `git add requirements.txt`
+   - Verifique se o arquivo foi commitado com `git commit -m "Add requirements.txt"`
+   - Verifique se o arquivo foi enviado para o GitHub com `git push`
+
 #### Erro: Falha ao instalar dependências
 
 Se o Render estiver tendo problemas para instalar as dependências, verifique:
 
-1. Se o arquivo `requirements.txt` está presente e correto
-2. Se todas as dependências listadas são compatíveis com a versão do Python usada no Render
-3. Se há dependências que requerem bibliotecas de sistema que não estão disponíveis no Render
+1. Se todas as dependências listadas no `setup.py` são compatíveis com a versão do Python usada no Render
+2. Se há dependências que requerem bibliotecas de sistema que não estão disponíveis no Render
 
 - Certifique-se de que todos os arquivos estão com o nome correto e no local correto
 - Verifique se o `requirements.txt` inclui todas as dependências necessárias

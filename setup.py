@@ -14,10 +14,9 @@ setup(
         "python-docx",
         "reportlab",
         "weasyprint",
-        "pymongo[srv]",
+        "pymongo[srv]==4.6.1",
         "python-dateutil",
-        "email-validator",
-        "bson"
+        "email-validator"
     ],
     py_modules=[
         "app_mongo",
