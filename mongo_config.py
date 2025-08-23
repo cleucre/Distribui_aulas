@@ -1,7 +1,7 @@
 from pymongo import MongoClient
 
 # Configuração de conexão com o MongoDB Atlas
-MONGO_URI = "mongodb+srv://cleuderstreit:79080cleuder@auladis.vzzgamg.mongodb.net/?retryWrites=true&w=majority&appName=AULAdis"
+MONGO_URI = "mongodb+srv://cleuderrodrigo:5ca7zhGEJVIrXHVl@cluster0.m7smjce.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 
 # Função para obter uma conexão com o MongoDB
 def get_mongo_client():
