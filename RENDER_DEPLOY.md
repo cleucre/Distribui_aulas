@@ -198,7 +198,8 @@ Para resolver:
 3. Nunca instale o pacote `bson` separadamente, pois ele já está incluído no `pymongo`
 4. Use o script de pré-instalação aprimorado para remover completamente o pacote `bson` antes de instalar o `pymongo`
 5. Se estiver usando Python 3.9 ou superior, certifique-se de usar uma versão compatível do PyMongo (4.0 ou superior)
-6. Para Python 3.13 especificamente, pode ser necessário remover manualmente os diretórios residuais do pacote `bson`
+6. Para Python 3.13 especificamente, pode ser necessário remover manualmente os diretórios residuais do pacote `bson` e resolver o problema específico do `_get_object_size`
+7. Se estiver usando `email-validator`, certifique-se de que a versão do `dnspython` seja compatível (>=2.0.0)
 
 Exemplo de configuração correta no `setup.py`:
 ```python
@@ -326,7 +327,31 @@ Se o Render estiver tendo problemas para instalar as dependências, verifique:
 
 1. Se todas as dependências listadas no `setup.py` são compatíveis com a versão do Python usada no Render
 2. Se há dependências que requerem bibliotecas de sistema que não estão disponíveis no Render
+3. Se há conflitos de dependências entre pacotes
 
 - Certifique-se de que todos os arquivos estão com o nome correto e no local correto
 - Verifique se o `requirements.txt` inclui todas as dependências necessárias
 - Verifique os logs do Render para identificar erros específicos
+
+#### Erro: ResolutionImpossible - Conflito de dependências
+
+Este erro ocorre quando o pip não consegue resolver conflitos entre as versões de dependências. Um exemplo comum é o conflito entre `dnspython` e `email-validator`:
+
+```
+The user requested dnspython==1.16.0
+email-validator 2.2.0 depends on dnspython>=2.0.0
+ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics/dependency-resolution/#dealing-with-dependency-conflicts
+```
+
+Para resolver:
+
+1. Atualize a versão do `dnspython` no seu `requirements.txt` e `setup.py` para `dnspython>=2.0.0`
+2. Remova versões específicas de pacotes que estão causando conflitos
+3. Use o script de pré-instalação para garantir que as versões corretas sejam instaladas:
+
+```python
+# No script pre_install.py
+subprocess.check_call([sys.executable, "-m", "pip", "install", "--upgrade", "dnspython>=2.0.0"])
+```
+
+4. Se estiver usando `email-validator`, certifique-se de que a versão do `dnspython` seja compatível (>=2.0.0)

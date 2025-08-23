@@ -16,6 +16,7 @@ setup(
         "weasyprint",
         "pymongo[srv]==4.6.1",
         "python-dateutil",
+        "dnspython>=2.0.0",
         "email-validator"
     ],
     py_modules=[
