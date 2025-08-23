@@ -1,0 +1,277 @@
+{
+  "professores": [
+    {
+      "id": 1,
+      "nome": "LUCIANA ESPICH",
+      "disciplinas": [
+        1
+      ]
+    },
+    {
+      "id": 2,
+      "nome": "MARITÂNIA RODIO",
+      "disciplinas": [
+        2,
+        14
+      ]
+    },
+    {
+      "id": 3,
+      "nome": "ADEMIR DAMBROS",
+      "disciplinas": [
+        3
+      ]
+    },
+    {
+      "id": 4,
+      "nome": "SIMO VANZO",
+      "disciplinas": [
+        4,
+        10
+      ]
+    },
+    {
+      "id": 5,
+      "nome": "ALAN DE BORTOLI",
+      "disciplinas": [
+        4,
+        10
+      ]
+    },
+    {
+      "id": 6,
+      "nome": "MARLI KLUMB",
+      "disciplinas": [
+        15
+      ]
+    },
+    {
+      "id": 7,
+      "nome": "IVETE PASQUALI",
+      "disciplinas": [
+        8
+      ]
+    },
+    {
+      "id": 8,
+      "nome": "RAFAEL MOTTER",
+      "disciplinas": [
+        6,
+        8,
+        13
+      ]
+    },
+    {
+      "id": 9,
+      "nome": "CLEUDER RODRIGO STREIT",
+      "disciplinas": [
+        6,
+        13,
+        15
+      ]
+    }
+  ],
+  "disciplinas": [
+    {
+      "id": 1,
+      "nome": "ARTE"
+    },
+    {
+      "id": 2,
+      "nome": "BIOLOGIA"
+    },
+    {
+      "id": 3,
+      "nome": "EDUCAÇÃO FÍSICA"
+    },
+    {
+      "id": 4,
+      "nome": "ESPANHOL"
+    },
+    {
+      "id": 5,
+      "nome": "ENSINO RELIGIOSO"
+    },
+    {
+      "id": 6,
+      "nome": "FILOSOFIA"
+    },
+    {
+      "id": 7,
+      "nome": "FÍSICA"
+    },
+    {
+      "id": 8,
+      "nome": "GEOGRAFIA"
+    },
+    {
+      "id": 9,
+      "nome": "INGLES"
+    },
+    {
+      "id": 10,
+      "nome": "LINGUA PORTUGUESA"
+    },
+    {
+      "id": 11,
+      "nome": "MATEMÁTICA"
+    },
+    {
+      "id": 12,
+      "nome": "QUÍMICA"
+    },
+    {
+      "id": 13,
+      "nome": "SOCIOLOGIA"
+    },
+    {
+      "id": 14,
+      "nome": "CIÊNCIAS"
+    },
+    {
+      "id": 15,
+      "nome": "HISTÓRIA"
+    }
+  ],
+  "turmas": [
+    {
+      "id": 1,
+      "nome": "1º ANO",
+      "aulas_por_semana": 26,
+      "turno": "noite"
+    },
+    {
+      "id": 2,
+      "nome": "6ºANO",
+      "aulas_por_semana": 26,
+      "turno": "manha"
+    },
+    {
+      "id": 3,
+      "nome": "7º ANO",
+      "aulas_por_semana": 26,
+      "turno": "manha"
+    },
+    {
+      "id": 4,
+      "nome": "8º ANO",
+      "aulas_por_semana": 26,
+      "turno": "manha"
+    },
+    {
+      "id": 5,
+      "nome": "9º ANO",
+      "aulas_por_semana": 25,
+      "turno": "manha"
+    },
+    {
+      "id": 6,
+      "nome": "1ª SÉRIE 1",
+      "aulas_por_semana": 25,
+      "turno": "manha"
+    },
+    {
+      "id": 7,
+      "nome": "2ª SÉRIE 1",
+      "aulas_por_semana": 25,
+      "turno": "manha"
+    },
+    {
+      "id": 8,
+      "nome": "3ª SÉRIE 1",
+      "aulas_por_semana": 25,
+      "turno": "manha"
+    }
+  ],
+  "alocacoes": [
+    {
+      "turma_id": 1,
+      "disciplina_id": 1,
+      "professor_id": 1,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 2,
+      "disciplina_id": 1,
+      "professor_id": 1,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 3,
+      "disciplina_id": 1,
+      "professor_id": 1,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 1,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 3
+    },
+    {
+      "turma_id": 2,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 3
+    },
+    {
+      "turma_id": 3,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 3
+    },
+    {
+      "turma_id": 4,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 3
+    },
+    {
+      "turma_id": 5,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 3
+    },
+    {
+      "turma_id": 6,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 7,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 8,
+      "disciplina_id": 3,
+      "professor_id": 3,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 6,
+      "disciplina_id": 6,
+      "professor_id": 9,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 7,
+      "disciplina_id": 6,
+      "professor_id": 8,
+      "quantidade_aulas": 2
+    },
+    {
+      "turma_id": 8,
+      "disciplina_id": 6,
+      "professor_id": 8,
+      "quantidade_aulas": 2
+    }
+  ],
+  "next_ids": {
+    "professor": 10,
+    "disciplina": 16,
+    "turma": 9
+  }
+}

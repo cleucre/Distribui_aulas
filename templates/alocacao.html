@@ -61,10 +61,17 @@
                             <tr>
                                 <td class="fw-bold">{{ turma.nome }}</td>
                                 {% for disciplina in disciplinas %}
-                                <td class="text-center allocation-cell" 
+                                {% set is_bloqueada = disciplina.id in disciplinas_bloqueadas_por_turma.get(turma.id, []) %}
+                                <td class="text-center allocation-cell {% if is_bloqueada %}bg-light{% endif %}" 
                                     data-turma-id="{{ turma.id }}" 
                                     data-disciplina-id="{{ disciplina.id }}"
-                                    style="cursor: pointer;">
+                                    style="cursor: {% if is_bloqueada %}not-allowed{% else %}pointer{% endif %};">
+                                    {% if is_bloqueada %}
+                                    <div class="blocked-discipline">
+                                        <i class="fas fa-ban text-danger"></i>
+                                        <br><small class="text-danger">Disciplina bloqueada</small>
+                                    </div>
+                                    {% else %}
                                     {% set allocation_found = false %}
                                     {% for alocacao in alocacoes %}
                                         {% if alocacao.turma_id == turma.id and alocacao.disciplina_id == disciplina.id %}
@@ -87,6 +94,7 @@
                                             <i class="fas fa-plus"></i>
                                             <br><small>Clique para alocar</small>
                                         </div>
+                                    {% endif %}
                                     {% endif %}
                                 </td>
                                 {% endfor %}
@@ -191,7 +199,7 @@
 </div>
 
 <!-- Remove Allocation Form -->
-<form id="removeAllocationForm" method="POST" action="{{ url_for('delete_alocacao') }}" style="display: none;">
+<form id="removeAllocationForm" method="POST" action="{{ url_for('delete_alocacao_post') }}" style="display: none;">
     <input type="hidden" id="remove_turma_id" name="turma_id">
     <input type="hidden" id="remove_disciplina_id" name="disciplina_id">
 </form>
@@ -205,6 +213,11 @@ document.addEventListener('DOMContentLoaded', function() {
     
     allocationCells.forEach(cell => {
         cell.addEventListener('click', function() {
+            // Se a disciplina está bloqueada, não faz nada
+            if (this.querySelector('.blocked-discipline')) {
+                return;
+            }
+            
             // Only handle clicks on cells without allocation
             if (this.querySelector('.not-allocated')) {
                 const turmaId = this.dataset.turmaId;

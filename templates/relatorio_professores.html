@@ -14,8 +14,11 @@
                 <li><a class="dropdown-item" href="{{ url_for('export_professores_csv') }}">
                     <i class="fas fa-file-csv me-2"></i>CSV
                 </a></li>
-                <li><a class="dropdown-item" href="{{ url_for('export_all_professors_pdf') }}">
+                <li><a class="dropdown-item" href="{{ url_for('exportar_relatorio_professores') }}">
                     <i class="fas fa-file-pdf me-2"></i>PDF
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('exportar_relatorio_professores_docx') }}">
+                    <i class="fas fa-file-word me-2"></i>DOCX
                 </a></li>
             </ul>
         </div>
@@ -28,7 +31,7 @@
     </div>
 </div>
 
-{% if not dados %}
+{% if not relatorio %}
 <div class="alert alert-info text-center">
     <i class="fas fa-info-circle me-2"></i>
     Nenhum professor cadastrado.
@@ -40,7 +43,7 @@
 {% else %}
 
 <div class="row">
-    {% for professor_data in dados %}
+    {% for professor_data in relatorio %}
     <div class="col-lg-6 mb-4">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
@@ -48,7 +51,7 @@
                     <i class="fas fa-user me-2"></i>{{ professor_data.professor_nome }}
                 </h5>
                 <div class="btn-group" role="group">
-                    <a href="{{ url_for('relatorio_professor_individual', professor_id=professor_data.professor_id) }}" 
+                    <a href="{{ url_for('relatorio_professor_individual', professor_id=professor_data['professor_id']) }}" 
                        class="btn btn-sm btn-outline-primary">
                         <i class="fas fa-eye me-1"></i>Ver Detalhes
                     </a>
@@ -57,14 +60,14 @@
                             <i class="fas fa-download"></i>
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('export_professor_individual_csv', professor_id=professor_data.professor_id) }}">
+                            <li><a class="dropdown-item" href="{{ url_for('export_professor_individual_csv', professor_id=professor_data['professor_id']) }}">
                                 <i class="fas fa-file-csv me-2"></i>CSV
                             </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('export_professor_pdf', professor_id=professor_data.professor_id) }}">
+                            <li><a class="dropdown-item" href="{{ url_for('exportar_relatorio_professor_individual', professor_id=professor_data['professor_id']) }}">
                                 <i class="fas fa-file-pdf me-2"></i>PDF
                             </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('export_professor_docx', professor_id=professor_data.professor_id) }}">
-                                <i class="fas fa-file-word me-2"></i>Word
+                            <li><a class="dropdown-item" href="{{ url_for('exportar_relatorio_professor_individual_docx', professor_id=professor_data['professor_id']) }}">
+                                <i class="fas fa-file-word me-2"></i>DOCX
                             </a></li>
                         </ul>
                     </div>
@@ -167,12 +170,12 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-3 text-center">
-                        <h3 class="text-primary">{{ dados|length }}</h3>
+                        <h3 class="text-primary">{{ relatorio|length }}</h3>
                         <small class="text-muted">Professores Cadastrados</small>
                     </div>
                     <div class="col-md-3 text-center">
                         {% set professores_com_alocacao = 0 %}
-                        {% for professor in dados %}
+                        {% for professor in relatorio %}
                             {% if professor.alocacoes|length > 0 %}
                                 {% set professores_com_alocacao = professores_com_alocacao + 1 %}
                             {% endif %}
@@ -182,14 +185,14 @@
                     </div>
                     <div class="col-md-3 text-center">
                         {% set total_alocacoes = 0 %}
-                        {% for professor in dados %}
+                        {% for professor in relatorio %}
                             {% set total_alocacoes = total_alocacoes + professor.alocacoes|length %}
                         {% endfor %}
                         <h3 class="text-warning">{{ total_alocacoes }}</h3>
                         <small class="text-muted">Total de Alocações</small>
                     </div>
                     <div class="col-md-3 text-center">
-                        {% set professores_sem_alocacao = dados|length - professores_com_alocacao %}
+                        {% set professores_sem_alocacao = relatorio|length - professores_com_alocacao %}
                         <h3 class="text-info">{{ professores_sem_alocacao }}</h3>
                         <small class="text-muted">Professores Disponíveis</small>
                     </div>
@@ -214,7 +217,7 @@
                         <h6>Professores com Mais Alocações</h6>
                         <ul class="list-unstyled">
                             {% set professores_with_counts = [] %}
-                            {% for professor in dados %}
+                            {% for professor in relatorio %}
                                 {% if professor.alocacoes|length > 0 %}
                                     {% set _ = professores_with_counts.append((professor.professor_nome, professor.alocacoes|length)) %}
                                 {% endif %}
@@ -231,7 +234,7 @@
                     <div class="col-md-6">
                         <h6>Professores Sem Alocações</h6>
                         {% set professores_sem_alocacao = [] %}
-                        {% for professor in dados %}
+                        {% for professor in relatorio %}
                             {% if professor.alocacoes|length == 0 %}
                                 {% set _ = professores_sem_alocacao.append(professor) %}
                             {% endif %}

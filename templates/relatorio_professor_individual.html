@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 
-{% block title %}Relatório de {{ dados.professor_nome }} - Sistema de Alocação de Aulas{% endblock %}
+{% block title %}Relatório de {{ relatorio['professor_nome'] }} - Sistema de Alocação de Aulas{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-user me-2"></i>Relatório de {{ dados.professor_nome }}</h2>
+    <h2><i class="fas fa-user me-2"></i>Relatório de {{ relatorio['professor_nome'] }}</h2>
     <div>
         <div class="btn-group me-2" role="group">
             <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown">
                 <i class="fas fa-download me-1"></i>Exportar
             </button>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{{ url_for('export_professor_individual_csv', professor_id=dados.professor_id if dados.professor_id else 0) }}">
+                <li><a class="dropdown-item" href="{{ url_for('export_professor_individual_csv', professor_id=relatorio['professor_id'] if relatorio['professor_id'] else 0) }}">
                     <i class="fas fa-file-csv me-2"></i>CSV
                 </a></li>
-                <li><a class="dropdown-item" href="{{ url_for('export_professor_pdf', professor_id=dados.professor_id if dados.professor_id else 0) }}">
+                <li><a class="dropdown-item" href="{{ url_for('exportar_relatorio_professor_individual', professor_id=relatorio['professor_id'] if relatorio['professor_id'] else 0) }}">
                     <i class="fas fa-file-pdf me-2"></i>PDF
                 </a></li>
-                <li><a class="dropdown-item" href="{{ url_for('export_professor_docx', professor_id=dados.professor_id if dados.professor_id else 0) }}">
-                    <i class="fas fa-file-word me-2"></i>Word (DOCX)
+                <li><a class="dropdown-item" href="{{ url_for('exportar_relatorio_professor_individual_docx', professor_id=relatorio['professor_id'] if relatorio['professor_id'] else 0) }}">
+                    <i class="fas fa-file-word me-2"></i>DOCX
                 </a></li>
             </ul>
         </div>
@@ -41,13 +41,13 @@
                 </h5>
             </div>
             <div class="card-body">
-                <h6 class="fw-bold">{{ dados.professor_nome }}</h6>
+                <h6 class="fw-bold">{{ relatorio['professor_nome'] }}</h6>
                 
                 <div class="mt-3">
                     <small class="text-muted">Disciplinas Habilitadas:</small>
                     <div class="mt-2">
-                        {% if dados.disciplinas_habilitadas %}
-                            {% for disciplina in dados.disciplinas_habilitadas %}
+                        {% if relatorio['disciplinas_habilitadas'] %}
+                            {% for disciplina in relatorio['disciplinas_habilitadas'] %}
                             <span class="badge bg-secondary me-1">{{ disciplina }}</span>
                             {% endfor %}
                         {% else %}
@@ -59,11 +59,11 @@
                 <div class="mt-4 pt-3 border-top">
                     <div class="row text-center">
                         <div class="col-6">
-                            <h5 class="text-primary">{{ dados.total_aulas }}</h5>
+                            <h5 class="text-primary">{{ relatorio['total_aulas'] }}</h5>
                             <small class="text-muted">Total de Aulas</small>
                         </div>
                         <div class="col-6">
-                            <h5 class="text-success">{{ dados.total_turmas }}</h5>
+                            <h5 class="text-success">{{ relatorio['total_turmas'] }}</h5>
                             <small class="text-muted">Turmas Atendidas</small>
                         </div>
                     </div>
@@ -81,7 +81,7 @@
                 </h5>
             </div>
             <div class="card-body">
-                {% if not dados.alocacoes %}
+                {% if not relatorio['alocacoes'] %}
                 <div class="text-center text-muted py-4">
                     <i class="fas fa-info-circle fa-2x mb-3"></i>
                     <p>Este professor não possui alocações no momento.</p>
@@ -101,7 +101,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for alocacao in dados.alocacoes %}
+                            {% for alocacao in relatorio['alocacoes'] %}
                             <tr>
                                 <td>
                                     <i class="fas fa-users me-2 text-warning"></i>
@@ -109,14 +109,14 @@
                                 </td>
                                 <td>
                                     {% set turno_display = {'manha': 'Manhã', 'tarde': 'Tarde', 'noite': 'Noite', 'integral': 'Integral'} %}
-                                    <span class="badge bg-secondary">{{ turno_display.get(alocacao.turma_turno, alocacao.turma_turno) }}</span>
+                                    <span class="badge bg-secondary">{{ turno_display.get(alocacao['turma_turno'], alocacao['turma_turno']) }}</span>
                                 </td>
                                 <td>
                                     <i class="fas fa-book me-2 text-success"></i>
-                                    {{ alocacao.disciplina_nome }}
+                                    {{ alocacao['disciplina_nome'] }}
                                 </td>
                                 <td>
-                                    <span class="badge bg-primary">{{ alocacao.quantidade_aulas }} aulas</span>
+                                    <span class="badge bg-primary">{{ alocacao['quantidade_aulas'] }} aulas</span>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -130,7 +130,7 @@
 </div>
 
 <!-- Detailed Statistics -->
-{% if dados.alocacoes %}
+{% if relatorio['alocacoes'] %}
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -142,22 +142,32 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-3 text-center">
-                        {% set total_disciplinas = dados.alocacoes|map(attribute='disciplina_nome')|unique|list|length %}
-                        <h4 class="text-info">{{ total_disciplinas }}</h4>
+                        {% set disciplinas = [] %}
+                        {% for alocacao in relatorio['alocacoes'] %}
+                            {% if alocacao['disciplina_nome'] not in disciplinas %}
+                                {% set _ = disciplinas.append(alocacao['disciplina_nome']) %}
+                            {% endif %}
+                        {% endfor %}
+                        <h4 class="text-info">{{ disciplinas|length }}</h4>
                         <small class="text-muted">Disciplinas Lecionadas</small>
                     </div>
                     <div class="col-md-3 text-center">
-                        {% set turnos_unicos = dados.alocacoes|map(attribute='turma_turno')|unique|list|length %}
-                        <h4 class="text-warning">{{ turnos_unicos }}</h4>
+                        {% set turnos = [] %}
+                        {% for alocacao in relatorio['alocacoes'] %}
+                            {% if alocacao['turma_turno'] not in turnos %}
+                                {% set _ = turnos.append(alocacao['turma_turno']) %}
+                            {% endif %}
+                        {% endfor %}
+                        <h4 class="text-warning">{{ turnos|length }}</h4>
                         <small class="text-muted">Turnos Diferentes</small>
                     </div>
                     <div class="col-md-3 text-center">
-                        {% set media_aulas = (dados.total_aulas / dados.total_turmas)|round(1) if dados.total_turmas > 0 else 0 %}
+                        {% set media_aulas = (relatorio['total_aulas'] / relatorio['total_turmas'])|round(1) if relatorio['total_turmas'] > 0 else 0 %}
                         <h4 class="text-primary">{{ media_aulas }}</h4>
                         <small class="text-muted">Média Aulas/Turma</small>
                     </div>
                     <div class="col-md-3 text-center">
-                        <h4 class="text-success">{{ dados.disciplinas_habilitadas|length }}</h4>
+                        <h4 class="text-success">{{ relatorio['disciplinas_habilitadas']|length }}</h4>
                         <small class="text-muted">Disciplinas Habilitadas</small>
                     </div>
                 </div>

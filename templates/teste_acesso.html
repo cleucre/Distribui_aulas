@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Teste de Acesso{% endblock %}
+
+{% block content %}
+<h1>Teste de Acesso aos Dados</h1>
+
+<h2>Acesso com Notação de Ponto</h2>
+<p>Professor ID: {{ relatorio.professor_id }}</p>
+<p>Professor Nome: {{ relatorio.professor_nome }}</p>
+
+<h2>Acesso com Notação de Dicionário</h2>
+<p>Professor ID: {{ relatorio['professor_id'] }}</p>
+<p>Professor Nome: {{ relatorio['professor_nome'] }}</p>
+
+<h2>Verificação de Tipo</h2>
+<p>Tipo de relatorio: {{ relatorio.__class__.__name__ }}</p>
+<p>Chaves disponíveis: {{ relatorio.keys() }}</p>
+
+<h2>Dump Completo</h2>
+<pre>{{ relatorio }}</pre>
+{% endblock %}

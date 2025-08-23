@@ -20,6 +20,14 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
+                    {% if g.user %}
+                    {% if g.user.perfil == 'superadmin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('superadmin_dashboard') }}">
+                            <i class="fas fa-user-shield me-1"></i>Gerenciar Escolas
+                        </a>
+                    </li>
+                    {% else %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('index') }}">
                             <i class="fas fa-home me-1"></i>Início
@@ -50,6 +58,45 @@
                             <i class="fas fa-chart-bar me-1"></i>Relatórios
                         </a>
                     </li>
+                    {% if g.user.perfil == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_escola') }}">
+                            <i class="fas fa-cogs me-1"></i>Admin
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle me-1"></i>{{ g.user.nome }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            {% if g.user.perfil != 'superadmin' and g.escola %}
+                            <li><span class="dropdown-item-text">{{ g.escola.nome }}</span></li>
+                            {% endif %}
+                            <li><span class="dropdown-item-text">
+                                {% if g.user.perfil == 'superadmin' %}
+                                <i class="fas fa-user-shield me-1"></i>Administrador Global
+                                {% else %}
+                                {{ g.user.perfil|capitalize }}
+                                {% endif %}
+                            </span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-1"></i>Sair</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('login') }}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('cadastro_escola') }}">
+                            <i class="fas fa-user-plus me-1"></i>Cadastrar Escola
+                        </a>
+                    </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>

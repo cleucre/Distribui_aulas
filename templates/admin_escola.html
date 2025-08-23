@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_superadmin %}
+        Painel Administrativo - Superadmin
+    {% else %}
+        Painel Administrativo - {{ escola.nome }}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if is_superadmin %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1">Painel do Superadministrador</h2>
+                            <p class="text-muted mb-0">Gerenciamento do sistema</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1">{{ escola.nome }}</h2>
+                            <p class="text-muted mb-0">{{ escola.endereco }}</p>
+                        </div>
+                        <div class="text-end">
+                            <a href="{{ url_for('editar_escola', escola_id=escola.id) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-edit me-1"></i>Editar Informações
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not is_superadmin %}
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 mb-2">
+                        <i class="fas fa-user-tie text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Professores</h5>
+                    <p class="card-text display-6">{{ stats.professores }}</p>
+                    <a href="{{ url_for('professores') }}" class="btn btn-primary">
+                        <i class="fas fa-users me-1"></i>Gerenciar
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 mb-2">
+                        <i class="fas fa-book text-success"></i>
+                    </div>
+                    <h5 class="card-title">Disciplinas</h5>
+                    <p class="card-text display-6">{{ stats.disciplinas }}</p>
+                    <a href="{{ url_for('disciplinas') }}" class="btn btn-success">
+                        <i class="fas fa-list me-1"></i>Gerenciar
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 mb-2">
+                        <i class="fas fa-chalkboard text-info"></i>
+                    </div>
+                    <h5 class="card-title">Turmas</h5>
+                    <p class="card-text display-6">{{ stats.turmas }}</p>
+                    <a href="{{ url_for('turmas') }}" class="btn btn-info">
+                        <i class="fas fa-users me-1"></i>Gerenciar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h4>Bem-vindo, Superadministrador!</h4>
+                    <p>Você tem acesso a todas as funcionalidades do sistema.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not is_superadmin %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-users-cog me-2"></i>Usuários do Sistema</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-end mb-3">
+                        <a href="{{ url_for('adicionar_usuario') }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-user-plus me-1"></i>Adicionar Usuário
+                        </a>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Email</th>
+                                    <th>Função</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for usuario in usuarios %}
+                                <tr>
+                                    <td>{{ usuario.nome }}</td>
+                                    <td>{{ usuario.email }}</td>
+                                    <td>{{ usuario.perfil }}</td>
+                                    <td>
+                                        {% if usuario.ativo %}
+                                        <span class="badge bg-success">Ativo</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inativo</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('editar_usuario', usuario_id=usuario.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if usuario.id != current_user.id %}
+                                        <a href="{{ url_for('alternar_status_usuario', usuario_id=usuario.id) }}" 
+                                           class="btn btn-sm {% if usuario.ativo %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                            <i class="fas {% if usuario.ativo %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not is_superadmin %}
+    <div class="row">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Estatísticas de Alocação</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Total de aulas alocadas
+                            <span class="badge bg-primary rounded-pill">{{ stats.aulas_alocadas }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Professores com alocação completa
+                            <span class="badge bg-success rounded-pill">{{ stats.prof_completos }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Professores com alocação parcial
+                            <span class="badge bg-warning rounded-pill">{{ stats.prof_parciais }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Professores sem alocação
+                            <span class="badge bg-danger rounded-pill">{{ stats.prof_sem_alocacao }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ url_for('relatorio_geral') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-file-alt me-1"></i>Ver Relatório Completo
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Ações Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('professores') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>Adicionar Professor
+                        </a>
+                        <a href="{{ url_for('disciplinas') }}" class="btn btn-outline-success">
+                            <i class="fas fa-book-medical me-2"></i>Adicionar Disciplina
+                        </a>
+                        <a href="{{ url_for('turmas') }}" class="btn btn-outline-info">
+                            <i class="fas fa-chalkboard-teacher me-2"></i>Adicionar Turma
+                        </a>
+                        <a href="{{ url_for('alocacao') }}" class="btn btn-outline-dark">
+                            <i class="fas fa-calendar-alt me-2"></i>Gerenciar Alocações
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

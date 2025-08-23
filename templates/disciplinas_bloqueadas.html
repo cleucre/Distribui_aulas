@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Disciplinas Bloqueadas - {{ turma.nome }} - Sistema de Alocação de Aulas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-ban me-2"></i>Disciplinas Bloqueadas - {{ turma.nome }}</h2>
+    <a href="{{ url_for('turmas') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Voltar para Turmas
+    </a>
+</div>
+
+<div class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>
+    Selecione as disciplinas que <strong>NÃO</strong> devem ser alocadas para a turma <strong>{{ turma.nome }}</strong>.
+    Disciplinas bloqueadas não poderão ser alocadas para esta turma no processo de alocação.
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <i class="fas fa-list me-2"></i>Disciplinas Disponíveis
+    </div>
+    <div class="card-body">
+        {% if not disciplinas %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Nenhuma disciplina cadastrada no sistema.
+        </div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Disciplina</th>
+                        <th>Status</th>
+                        <th width="150">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for disciplina in disciplinas %}
+                    <tr>
+                        <td>{{ disciplina.nome }}</td>
+                        <td>
+                            {% if disciplina.id in disciplinas_bloqueadas %}
+                            <span class="badge bg-danger">Bloqueada</span>
+                            {% else %}
+                            <span class="badge bg-success">Permitida</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if disciplina.id in disciplinas_bloqueadas %}
+                            <button class="btn btn-sm btn-success desbloquear-disciplina" 
+                                    data-turma-id="{{ turma.id }}" 
+                                    data-disciplina-id="{{ disciplina.id }}">
+                                <i class="fas fa-check me-1"></i>Permitir
+                            </button>
+                            {% else %}
+                            <button class="btn btn-sm btn-danger bloquear-disciplina" 
+                                    data-turma-id="{{ turma.id }}" 
+                                    data-disciplina-id="{{ disciplina.id }}">
+                                <i class="fas fa-ban me-1"></i>Bloquear
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Bloquear disciplina
+        document.querySelectorAll('.bloquear-disciplina').forEach(button => {
+            button.addEventListener('click', function() {
+                const turmaId = this.getAttribute('data-turma-id');
+                const disciplinaId = this.getAttribute('data-disciplina-id');
+                
+                fetch('{{ url_for("bloquear_disciplina") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `turma_id=${turmaId}&disciplina_id=${disciplinaId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.reload();
+                    } else {
+                        alert('Erro ao bloquear disciplina: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Erro ao processar a solicitação');
+                });
+            });
+        });
+        
+        // Desbloquear disciplina
+        document.querySelectorAll('.desbloquear-disciplina').forEach(button => {
+            button.addEventListener('click', function() {
+                const turmaId = this.getAttribute('data-turma-id');
+                const disciplinaId = this.getAttribute('data-disciplina-id');
+                
+                fetch('{{ url_for("desbloquear_disciplina") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `turma_id=${turmaId}&disciplina_id=${disciplinaId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.reload();
+                    } else {
+                        alert('Erro ao desbloquear disciplina: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Erro ao processar a solicitação');
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+# Arquivos e diretórios a serem ignorados pelo Git
+
+# Arquivos de ambiente virtual
+venv/
+.env
+
+# Arquivos de cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Arquivos de distribuição
+dist/
+build/
+*.egg-info/
+
+# Arquivos de log
+*.log
+
+# Arquivos de banco de dados SQLite
+*.sqlite3
+
+# Não ignorar arquivos importantes para o deploy
+!requirements.txt
+!Procfile
+!wsgi.py
+!app_mongo.py
+!__init__.py

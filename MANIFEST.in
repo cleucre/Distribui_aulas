@@ -1,0 +1,7 @@
+include *.py
+include *.txt
+include *.md
+include Procfile
+recursive-include templates *
+recursive-include static *
+recursive-include instance *

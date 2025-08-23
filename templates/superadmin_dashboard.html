@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Painel do Administrador Global{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1">Painel do Administrador Global</h2>
+                            <p class="text-muted mb-0">Gerencie todas as escolas do sistema</p>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('cadastro_escola') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Adicionar Nova Escola
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-school me-2"></i>Escolas Cadastradas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Email</th>
+                                    <th>Código</th>
+                                    <th>Data de Cadastro</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for escola in escolas %}
+                                <tr>
+                                    <td>{{ escola.nome }}</td>
+                                    <td>{{ escola.email }}</td>
+                                    <td>{{ escola.codigo|default('N/A') }}</td>
+                                    <td>{{ escola.data_cadastro|default('N/A') }}</td>
+                                    <td>
+                                        {% if escola.ativo|default(True) %}
+                                        <span class="badge bg-success">Ativa</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inativa</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="#" 
+                                           class="btn btn-sm {% if escola.ativo|default(True) %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                            <i class="fas {% if escola.ativo|default(True) %}fa-ban{% else %}fa-check{% endif %}"></i>
+                                        </a>
+                                        <a href="#" 
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Tem certeza que deseja excluir esta escola? Esta ação não pode ser desfeita e removerá todos os usuários associados.')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

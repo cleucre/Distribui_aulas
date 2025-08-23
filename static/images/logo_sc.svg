@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <!-- Estrela de cinco pontas -->
+  <path d="M250 50 L290 190 L440 190 L320 270 L360 410 L250 330 L140 410 L180 270 L60 190 L210 190 Z" fill="none" stroke="black" stroke-width="5"/>
+  
+  <!-- Águia no centro -->
+  <g transform="translate(250, 200) scale(0.6)">
+    <path d="M0 -50 C-20 -30 -40 -20 -50 0 C-40 20 -20 30 0 50 C20 30 40 20 50 0 C40 -20 20 -30 0 -50 Z" fill="none" stroke="black" stroke-width="3"/>
+    <path d="M-30 0 L30 0" stroke="black" stroke-width="3"/>
+    <path d="M0 -30 L0 30" stroke="black" stroke-width="3"/>
+    <path d="M-20 -20 L20 20" stroke="black" stroke-width="3"/>
+    <path d="M20 -20 L-20 20" stroke="black" stroke-width="3"/>
+  </g>
+  
+  <!-- Barrete frígio no topo -->
+  <path d="M250 30 C270 20 280 40 270 50 C260 60 240 60 230 50 C220 40 230 20 250 30" fill="none" stroke="black" stroke-width="3"/>
+  
+  <!-- Ramos de trigo à esquerda -->
+  <g transform="translate(100, 250)">
+    <path d="M0 0 C-10 -20 -20 -40 -30 -60" stroke="black" stroke-width="2" fill="none"/>
+    <path d="M-30 -60 L-40 -70 L-35 -65 L-45 -60 L-35 -60 L-45 -50 L-35 -55 L-40 -45 L-30 -50" stroke="black" stroke-width="1" fill="none"/>
+    <path d="M-25 -50 L-35 -40 L-30 -45 L-40 -35 L-30 -40 L-40 -30 L-30 -35 L-35 -25 L-25 -30" stroke="black" stroke-width="1" fill="none"/>
+    <path d="M-20 -40 L-30 -30 L-25 -35 L-35 -25 L-25 -30 L-35 -20 L-25 -25 L-30 -15 L-20 -20" stroke="black" stroke-width="1" fill="none"/>
+  </g>
+  
+  <!-- Ramos de café à direita -->
+  <g transform="translate(400, 250)">
+    <path d="M0 0 C10 -20 20 -40 30 -60" stroke="black" stroke-width="2" fill="none"/>
+    <path d="M30 -60 L40 -70 L35 -65 L45 -60 L35 -60 L45 -50 L35 -55 L40 -45 L30 -50" stroke="black" stroke-width="1" fill="none"/>
+    <path d="M25 -50 L35 -40 L30 -45 L40 -35 L30 -40 L40 -30 L30 -35 L35 -25 L25 -30" stroke="black" stroke-width="1" fill="none"/>
+    <path d="M20 -40 L30 -30 L25 -35 L35 -25 L25 -30 L35 -20 L25 -25 L30 -15 L20 -20" stroke="black" stroke-width="1" fill="none"/>
+    <ellipse cx="40" cy="-65" rx="3" ry="5" fill="none" stroke="black" stroke-width="1"/>
+    <ellipse cx="35" cy="-45" rx="3" ry="5" fill="none" stroke="black" stroke-width="1"/>
+    <ellipse cx="30" cy="-25" rx="3" ry="5" fill="none" stroke="black" stroke-width="1"/>
+  </g>
+  
+  <!-- Faixa com texto na parte inferior -->
+  <path d="M150 400 C200 380 300 380 350 400 C300 420 200 420 150 400 Z" fill="none" stroke="black" stroke-width="3"/>
+  <text x="170" y="405" font-family="serif" font-size="12" fill="black">ESTADO DE STA CATARINA</text>
+</svg>
